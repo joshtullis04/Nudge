@@ -1,0 +1,23 @@
+{
+  "name": "Nudge — Stay Connected",
+  "short_name": "Nudge",
+  "description": "Keep your closest people connected with smart daily nudges and birthday reminders.",
+  "start_url": "nudge.html",
+  "display": "standalone",
+  "background_color": "#0f0f23",
+  "theme_color": "#7C6FFF",
+  "orientation": "portrait",
+  "categories": ["social", "lifestyle", "productivity"],
+  "icons": [
+    { "src": "nudge-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ],
+  "screenshots": [],
+  "shortcuts": [
+    {
+      "name": "Add Contact",
+      "short_name": "Add",
+      "description": "Add a new contact to Nudge",
+      "url": "nudge.html?action=add"
+    }
+  ]
+}

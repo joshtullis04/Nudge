@@ -1,0 +1,1557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Nudge — Stay Connected</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#7C6FFF">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Nudge">
+<link rel="apple-touch-icon" href="nudge-icon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --sidebar-bg:#0f0f23;--sidebar-w:264px;
+  --primary:#7C6FFF;--primary-lt:#9b91ff;
+  --accent:#FF6B6B;--success:#16A34A;--warn:#F59E0B;
+  --bg:#F4F5FA;--card:#fff;--text:#1a1a2e;--muted:#6B7280;
+  --border:#E5E7EB;--r:14px;
+  --sh:0 2px 16px rgba(0,0,0,.07);--sh2:0 8px 32px rgba(0,0,0,.13);
+}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;overflow:hidden}
+
+/* ── SIDEBAR ── */
+.sidebar{width:var(--sidebar-w);background:var(--sidebar-bg);color:#fff;display:flex;flex-direction:column;padding:20px 14px;gap:4px;overflow-y:auto;flex-shrink:0;height:100vh;position:fixed;left:0;top:0}
+.logo{display:flex;align-items:center;gap:11px;padding:6px 10px 18px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:6px}
+.logo-icon{width:38px;height:38px;background:var(--primary);border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:19px;animation:bell 5s ease-in-out infinite}
+@keyframes bell{0%,70%,100%{transform:rotate(0)}75%{transform:rotate(14deg)}80%{transform:rotate(-9deg)}85%{transform:rotate(6deg)}}
+.logo-text{font-size:21px;font-weight:800;letter-spacing:-.5px}
+.logo-tag{font-size:10px;color:rgba(255,255,255,.35);margin-top:1px}
+.sb-search{position:relative;margin-bottom:6px}
+.sb-search input{width:100%;padding:9px 11px 9px 34px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:9px;color:#fff;font-size:13px;font-family:'Inter',sans-serif;outline:none;transition:.2s}
+.sb-search input::placeholder{color:rgba(255,255,255,.3)}
+.sb-search input:focus{background:rgba(255,255,255,.11);border-color:var(--primary)}
+.sb-search .si{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:rgba(255,255,255,.3);font-size:12px}
+.sb-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:rgba(255,255,255,.3);padding:4px 10px;margin-top:6px}
+.sb-item{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:9px;cursor:pointer;transition:.15s;font-size:13px;font-weight:500;color:rgba(255,255,255,.6)}
+.sb-item:hover{background:rgba(255,255,255,.08);color:#fff}
+.sb-item.active{background:var(--primary);color:#fff}
+.sb-item .ic{width:18px;text-align:center;font-size:13px}
+.sb-item .ct{margin-left:auto;background:rgba(255,255,255,.14);padding:2px 7px;border-radius:20px;font-size:10px;font-weight:600}
+.sb-item.active .ct{background:rgba(255,255,255,.28)}
+.gdot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.sb-add-group{display:flex;align-items:center;gap:7px;padding:8px 10px;border-radius:9px;cursor:pointer;font-size:12px;color:rgba(255,255,255,.32);border:1px dashed rgba(255,255,255,.14);margin-top:4px;transition:.15s}
+.sb-add-group:hover{color:rgba(255,255,255,.55);border-color:rgba(255,255,255,.28)}
+.sb-bottom{margin-top:auto;padding-top:14px;border-top:1px solid rgba(255,255,255,.08)}
+
+/* ── MAIN ── */
+.main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;height:100vh;overflow-y:auto}
+.topbar{padding:24px 28px 0;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.topbar h1{font-size:22px;font-weight:700}
+.topbar p{font-size:12px;color:var(--muted);margin-top:2px}
+.btn-primary{display:flex;align-items:center;gap:7px;background:var(--primary);color:#fff;border:none;padding:10px 18px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:.2s}
+.btn-primary:hover{background:var(--primary-lt);transform:translateY(-1px);box-shadow:0 4px 14px rgba(124,111,255,.4)}
+
+/* ── STATS ── */
+.stats{display:flex;gap:14px;padding:18px 28px 0}
+.stat{background:#fff;border-radius:12px;padding:14px 18px;display:flex;align-items:center;gap:12px;box-shadow:var(--sh);flex:1}
+.stat-ico{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.stat:nth-child(1) .stat-ico{background:#EEEEFF;color:var(--primary)}
+.stat:nth-child(2) .stat-ico{background:#FFF0F0;color:var(--accent)}
+.stat:nth-child(3) .stat-ico{background:#FFFBF0;color:var(--warn)}
+.stat-num{font-size:22px;font-weight:700;line-height:1}
+.stat-lbl{font-size:11px;color:var(--muted);margin-top:2px}
+
+/* ── BIRTHDAY BANNER ── */
+.bday-banner{margin:14px 28px 0;background:linear-gradient(135deg,#6366f1,#a855f7);border-radius:12px;padding:13px 18px;color:#fff;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:500}
+.bday-banner.hidden{display:none}
+.bday-banner i{font-size:18px}
+
+/* ── CONTACTS ── */
+.contacts-sec{padding:18px 28px 32px;flex:1}
+.contacts-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.contacts-hdr h2{font-size:15px;font-weight:600}
+.sort-sel{padding:6px 10px;border:1px solid var(--border);border-radius:8px;font-size:12px;font-family:'Inter',sans-serif;background:#fff;color:var(--text);cursor:pointer;outline:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(296px,1fr));gap:14px}
+
+/* ── CARD ── */
+.card{background:#fff;border-radius:var(--r);padding:18px;box-shadow:var(--sh);transition:.2s;border:2px solid transparent;position:relative}
+.card:hover{box-shadow:var(--sh2);transform:translateY(-2px)}
+.card.overdue{border-color:#FF6B6B}
+.card.due-soon{border-color:#F59E0B}
+.card.birthday{border-color:#a855f7}
+.card-hdr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px}
+.avatar{width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;color:#fff;flex-shrink:0}
+.card-name-bl{flex:1;margin-left:11px}
+.card-name{font-size:15px;font-weight:700;line-height:1.2}
+.card-phone{font-size:11px;color:var(--muted);margin-top:2px}
+.card-acts-top{display:flex;gap:3px}
+.ico-btn{width:28px;height:28px;border-radius:7px;border:none;background:transparent;color:var(--muted);cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center;transition:.15s;font-family:'Inter',sans-serif}
+.ico-btn:hover{background:#F3F4F6;color:var(--text)}
+.ico-btn.del:hover{background:#FEE2E2;color:#EF4444}
+.gbadge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:600;margin-bottom:10px}
+
+/* ── SOCIAL LINKS ── */
+.social-row{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
+.slink{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:13px;transition:.15s;color:#fff;position:relative}
+.slink:hover{transform:scale(1.18);box-shadow:0 4px 12px rgba(0,0,0,.22)}
+.slink.instagram{background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888)}
+.slink.twitter{background:#000}
+.slink.facebook{background:#1877F2}
+.slink.linkedin{background:#0A66C2}
+.slink.tiktok{background:#000}
+.slink.snapchat{background:#FFFC00;color:#000}
+.slink.whatsapp{background:#25D366}
+.slink.telegram{background:#2CA5E0}
+.slink.phone{background:#4CAF50}
+.slink-tip{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:rgba(0,0,0,.8);color:#fff;font-size:10px;white-space:nowrap;padding:3px 7px;border-radius:5px;pointer-events:none;opacity:0;transition:opacity .15s}
+.slink:hover .slink-tip{opacity:1}
+
+/* ── CARD META ── */
+.card-meta{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.meta-row{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)}
+.meta-row i{width:13px;text-align:center;font-size:11px}
+.status-badge{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:6px;font-size:10px;font-weight:600;margin-left:auto}
+.status-badge.on-track{background:#DCFCE7;color:#16A34A}
+.status-badge.due-soon{background:#FEF9C3;color:#CA8A04}
+.status-badge.overdue{background:#FEE2E2;color:#DC2626}
+.status-badge.new{background:#EEF2FF;color:#4F46E5}
+.status-badge.birthday{background:#F3E8FF;color:#9333EA}
+.card-footer{display:flex;gap:7px}
+.btn-nudge{flex:1;padding:8px 14px;background:var(--primary);color:#fff;border:none;border-radius:9px;font-size:12px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:.2s;display:flex;align-items:center;justify-content:center;gap:5px}
+.btn-nudge:hover{background:var(--primary-lt)}
+.btn-mark{padding:8px 11px;background:#F3F4F6;color:var(--text);border:none;border-radius:9px;font-size:11px;font-weight:500;cursor:pointer;font-family:'Inter',sans-serif;transition:.2s;white-space:nowrap}
+.btn-mark:hover{background:#DCFCE7;color:#16A34A}
+
+/* ── EMPTY ── */
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:56px 20px;text-align:center;grid-column:1/-1}
+.empty .ei{font-size:44px;margin-bottom:14px;opacity:.25}
+.empty h3{font-size:17px;font-weight:600;margin-bottom:7px}
+.empty p{font-size:13px;color:var(--muted);max-width:280px}
+
+/* ── MODALS ── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.48);display:flex;align-items:center;justify-content:center;z-index:1000;padding:20px;backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .2s}
+.overlay.on{opacity:1;pointer-events:all}
+.modal{background:#fff;border-radius:18px;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;padding:26px;transform:translateY(18px);transition:transform .2s;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.overlay.on .modal{transform:translateY(0)}
+.modal-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.modal-title{font-size:19px;font-weight:700}
+.modal-x{width:34px;height:34px;border-radius:9px;border:1px solid var(--border);background:#fff;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;color:var(--muted);transition:.15s}
+.modal-x:hover{background:#F3F4F6;color:var(--text)}
+
+/* ── FORM ── */
+.fsect{margin-bottom:18px}
+.fsect-title{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:10px}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fg{margin-bottom:10px}
+.fg label{display:block;font-size:12px;font-weight:600;color:var(--text);margin-bottom:5px}
+.fc{width:100%;padding:9px 13px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;font-family:'Inter',sans-serif;color:var(--text);outline:none;transition:.15s;background:#fff}
+.fc:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(124,111,255,.11)}
+.fc::placeholder{color:#9CA3AF}
+textarea.fc{resize:vertical;min-height:70px}
+
+/* social inputs */
+.soc-inp{display:flex;align-items:center;gap:7px;margin-bottom:7px}
+.soc-ico{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff;flex-shrink:0}
+.soc-ico.instagram{background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888)}
+.soc-ico.twitter{background:#000}
+.soc-ico.facebook{background:#1877F2}
+.soc-ico.linkedin{background:#0A66C2}
+.soc-ico.tiktok{background:#000}
+.soc-ico.snapchat{background:#FFFC00;color:#000}
+.soc-ico.whatsapp{background:#25D366}
+.soc-ico.telegram{background:#2CA5E0}
+.soc-prefix{font-size:11px;color:var(--muted);white-space:nowrap}
+
+/* freq / platform pills */
+.pill-group{display:flex;flex-wrap:wrap;gap:6px}
+.pill{padding:6px 13px;border:1.5px solid var(--border);border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;transition:.15s;user-select:none}
+.pill:hover{border-color:var(--primary);background:#F5F3FF}
+.pill.sel{border-color:var(--primary);background:#EEEEFF;color:var(--primary);font-weight:600}
+
+/* modal footer */
+.mfooter{display:flex;justify-content:flex-end;gap:8px;margin-top:22px;padding-top:18px;border-top:1px solid var(--border)}
+.btn-sec{padding:9px 18px;border:1.5px solid var(--border);border-radius:9px;background:#fff;color:var(--text);font-size:13px;font-weight:500;cursor:pointer;font-family:'Inter',sans-serif;transition:.15s}
+.btn-sec:hover{background:#F3F4F6}
+.btn-danger{padding:9px 18px;border:none;border-radius:9px;background:#EF4444;color:#fff;font-size:13px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:.15s}
+.btn-danger:hover{background:#DC2626}
+
+/* ── MESSAGE MODAL ── */
+.msg-modal{max-width:460px}
+.contact-prev{display:flex;align-items:center;gap:12px;background:#F9FAFB;border-radius:12px;padding:14px;margin-bottom:18px}
+.prev-av{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;color:#fff;flex-shrink:0}
+.prev-name{font-size:15px;font-weight:700}
+.prev-group{font-size:11px;color:var(--muted);margin-top:2px}
+.ai-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:20px;font-size:10px;font-weight:700;background:linear-gradient(135deg,var(--primary),#a855f7);color:#fff;letter-spacing:.4px;margin-left:auto}
+.msg-box{background:#F0F2FF;border:1.5px solid #D4D0FF;border-radius:12px;padding:16px;font-size:13px;line-height:1.7;color:var(--text);margin-bottom:14px;min-height:90px;position:relative}
+.msg-box.loading{display:flex;align-items:center;justify-content:center}
+.dots{display:flex;gap:5px}
+.dots span{width:8px;height:8px;border-radius:50%;background:var(--primary);animation:bounce 1.2s infinite}
+.dots span:nth-child(2){animation-delay:.2s}
+.dots span:nth-child(3){animation-delay:.4s}
+@keyframes bounce{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-9px);opacity:1}}
+.msg-btns{display:flex;gap:7px;flex-wrap:wrap}
+.btn-send{display:flex;align-items:center;gap:5px;padding:8px 13px;border-radius:9px;font-size:12px;font-weight:600;cursor:pointer;border:none;color:#fff;font-family:'Inter',sans-serif;transition:.2s}
+.btn-send:hover{opacity:.85;transform:translateY(-1px)}
+.btn-copy{display:flex;align-items:center;gap:5px;padding:8px 13px;border-radius:9px;font-size:12px;font-weight:600;cursor:pointer;border:1.5px solid var(--border);background:#fff;color:var(--text);font-family:'Inter',sans-serif;transition:.15s}
+.btn-copy:hover{background:#F3F4F6}
+.btn-copy.copied{background:#DCFCE7;border-color:#86EFAC;color:#16A34A}
+.btn-regen{display:flex;align-items:center;gap:5px;padding:8px 13px;border-radius:9px;font-size:12px;font-weight:600;cursor:pointer;border:1.5px solid #D4D0FF;background:#F0F2FF;color:var(--primary);font-family:'Inter',sans-serif;transition:.15s}
+.btn-regen:hover{background:#E5E2FF}
+
+/* ── SETTINGS ── */
+.settings-modal{max-width:480px}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border)}
+.toggle-lbl{font-size:13px;font-weight:500}
+.toggle-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.toggle{position:relative;width:42px;height:23px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0}
+.tslider{position:absolute;inset:0;background:#D1D5DB;border-radius:12px;cursor:pointer;transition:.3s}
+.tslider::before{content:'';position:absolute;width:17px;height:17px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.3s}
+.toggle input:checked + .tslider{background:var(--primary)}
+.toggle input:checked + .tslider::before{transform:translateX(19px)}
+
+/* ── GROUP MANAGER ── */
+.group-row{display:flex;align-items:center;gap:9px;padding:9px 11px;background:#F9FAFB;border-radius:9px;margin-bottom:7px}
+.group-row .gdot{width:11px;height:11px}
+.group-row .grp-name{flex:1;font-size:13px;font-weight:500}
+
+/* ── CONFIRM ── */
+.confirm-modal{max-width:360px}
+.confirm-body{text-align:center;padding:8px 0 18px}
+.confirm-icon{font-size:38px;margin-bottom:14px}
+.confirm-body h3{font-size:17px;font-weight:700;margin-bottom:7px}
+.confirm-body p{font-size:13px;color:var(--muted)}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:22px;right:22px;background:var(--text);color:#fff;padding:12px 18px;border-radius:11px;font-size:13px;font-weight:500;z-index:9999;display:flex;align-items:center;gap:9px;transform:translateY(70px);transition:transform .3s cubic-bezier(.34,1.56,.64,1);box-shadow:0 8px 28px rgba(0,0,0,.28)}
+.toast.show{transform:translateY(0)}
+.toast.success{background:#16A34A}
+.toast.warn{background:#F59E0B}
+
+/* ── COLOR SWATCHES ── */
+.swatches{display:flex;gap:7px;flex-wrap:wrap;margin-top:7px}
+.swatch{width:26px;height:26px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:.15s}
+.swatch.sel{border-color:var(--text);transform:scale(1.2)}
+
+/* ── IMPORT OPTIONS ── */
+.import-opt{display:flex;align-items:center;gap:12px;padding:12px;border:1.5px solid var(--border);border-radius:10px;cursor:pointer;transition:.15s;margin-bottom:8px}
+.import-opt:hover{background:#F9FAFB;border-color:var(--primary)}
+.import-ic{width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px}
+.import-opt .chevron{margin-left:auto;color:var(--muted);font-size:11px}
+.import-guide{background:#F9FAFB;border-radius:10px;padding:14px;font-size:12px;color:var(--muted);line-height:1.7;margin-top:8px}
+.import-guide b{color:var(--text)}
+.import-result{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#F0FFF4;border:1px solid #BBF7D0;border-radius:9px;font-size:13px;font-weight:500;color:#16A34A;margin-top:10px}
+.import-result.hidden{display:none}
+.pwa-banner{background:linear-gradient(135deg,#7C6FFF,#a855f7);border-radius:12px;padding:16px;color:#fff;margin-bottom:16px}
+.pwa-banner h4{font-size:14px;font-weight:700;margin-bottom:6px}
+.pwa-banner p{font-size:12px;opacity:.85;line-height:1.5}
+.pwa-steps{margin-top:10px;font-size:12px;opacity:.9}
+.pwa-steps li{margin-left:16px;margin-top:3px}
+
+/* scrollbar */
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#D1D5DB;border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:#9CA3AF}
+
+@media(max-width:760px){
+  .sidebar{width:200px}
+  .main{margin-left:200px}
+  .stats{flex-wrap:wrap}
+  .grid{grid-template-columns:1fr}
+  .topbar,.stats,.contacts-sec,.bday-banner{padding-left:18px;padding-right:18px}
+  .bday-banner{margin:14px 18px 0}
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-icon"><i class="fa-solid fa-bell"></i></div>
+    <div>
+      <div class="logo-text">Nudge</div>
+      <div class="logo-tag">Stay connected</div>
+    </div>
+  </div>
+  <div class="sb-search">
+    <i class="fa-solid fa-magnifying-glass si"></i>
+    <input type="text" id="searchInput" placeholder="Search contacts…" oninput="onSearch()">
+  </div>
+  <div class="sb-label">Contacts</div>
+  <div class="sb-item active" id="sb-all" onclick="selectGroup(null)">
+    <i class="fa-solid fa-users ic"></i> All Contacts
+    <span class="ct" id="ct-all">0</span>
+  </div>
+  <div class="sb-label">Groups</div>
+  <div id="sb-groups"></div>
+  <div class="sb-add-group" onclick="openGroupManager()">
+    <i class="fa-solid fa-plus"></i> Add / manage groups
+  </div>
+  <div class="sb-bottom">
+    <div class="sb-item" onclick="openSettings()">
+      <i class="fa-solid fa-gear ic"></i> Settings
+    </div>
+    <div class="sb-item" id="notif-btn" onclick="toggleNotifications()">
+      <i class="fa-solid fa-bell-slash ic" id="notif-icon"></i>
+      <span id="notif-label">Enable notifications</span>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div>
+      <h1 id="main-title">All Contacts</h1>
+      <p id="main-sub">Keep your people close</p>
+    </div>
+    <button class="btn-primary" onclick="openContactModal()"><i class="fa-solid fa-plus"></i> Add Contact</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-ico"><i class="fa-solid fa-address-book"></i></div><div><div class="stat-num" id="stat-total">0</div><div class="stat-lbl">Total contacts</div></div></div>
+    <div class="stat"><div class="stat-ico"><i class="fa-solid fa-bell"></i></div><div><div class="stat-num" id="stat-due">0</div><div class="stat-lbl">Due for a nudge</div></div></div>
+    <div class="stat"><div class="stat-ico"><i class="fa-solid fa-cake-candles"></i></div><div><div class="stat-num" id="stat-bday">0</div><div class="stat-lbl">Upcoming birthdays</div></div></div>
+  </div>
+
+  <div class="bday-banner hidden" id="bday-banner">
+    <i class="fa-solid fa-cake-candles"></i>
+    <span id="bday-banner-text"></span>
+  </div>
+
+  <div class="contacts-sec">
+    <div class="contacts-hdr">
+      <h2 id="contacts-count-label">Contacts</h2>
+      <select class="sort-sel" id="sortSel" onchange="renderContacts()">
+        <option value="name">Sort: Name</option>
+        <option value="due">Sort: Due first</option>
+        <option value="birthday">Sort: Birthday</option>
+        <option value="recent">Sort: Recently contacted</option>
+      </select>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+</main>
+
+<!-- ══════════════════════════════════════
+     CONTACT MODAL (Add / Edit)
+══════════════════════════════════════ -->
+<div class="overlay" id="contactOverlay">
+<div class="modal">
+  <div class="modal-hdr">
+    <div class="modal-title" id="contactModalTitle">Add Contact</div>
+    <button class="modal-x" onclick="closeContactModal()"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+
+  <div class="fsect">
+    <div class="fsect-title">Basic Info</div>
+    <div class="fg"><label>Full Name *</label><input class="fc" id="f-name" placeholder="e.g. Sarah Johnson" type="text"></div>
+    <div class="frow">
+      <div class="fg"><label>Phone Number</label><input class="fc" id="f-phone" placeholder="+1 (555) 000-0000" type="tel"></div>
+      <div class="fg"><label>Birthday</label><input class="fc" id="f-bday" type="date"></div>
+    </div>
+    <div class="frow">
+      <div class="fg"><label>Group</label>
+        <select class="fc" id="f-group"><option value="">— Select group —</option></select>
+      </div>
+      <div class="fg"><label>Reminder Frequency</label>
+        <select class="fc" id="f-freq">
+          <option value="weekly">Weekly</option>
+          <option value="biweekly">Bi-weekly</option>
+          <option value="monthly" selected>Monthly</option>
+          <option value="quarterly">Quarterly</option>
+          <option value="yearly">Yearly</option>
+          <option value="birthday-only">Birthday only</option>
+        </select>
+      </div>
+    </div>
+    <div class="fg"><label>Notes</label><textarea class="fc" id="f-notes" placeholder="Anything to remember about this person…"></textarea></div>
+  </div>
+
+  <div class="fsect">
+    <div class="fsect-title">Social Media &amp; Contact</div>
+    <div class="soc-inp"><div class="soc-ico instagram"><i class="fa-brands fa-instagram"></i></div><span class="soc-prefix">instagram.com/</span><input class="fc" id="f-instagram" placeholder="username" type="text"></div>
+    <div class="soc-inp"><div class="soc-ico twitter"><i class="fa-brands fa-x-twitter"></i></div><span class="soc-prefix">x.com/</span><input class="fc" id="f-twitter" placeholder="username" type="text"></div>
+    <div class="soc-inp"><div class="soc-ico facebook"><i class="fa-brands fa-facebook-f"></i></div><span class="soc-prefix">facebook.com/</span><input class="fc" id="f-facebook" placeholder="username" type="text"></div>
+    <div class="soc-inp"><div class="soc-ico linkedin"><i class="fa-brands fa-linkedin-in"></i></div><span class="soc-prefix">linkedin.com/in/</span><input class="fc" id="f-linkedin" placeholder="username" type="text"></div>
+    <div class="soc-inp"><div class="soc-ico tiktok"><i class="fa-brands fa-tiktok"></i></div><span class="soc-prefix">tiktok.com/@</span><input class="fc" id="f-tiktok" placeholder="username" type="text"></div>
+    <div class="soc-inp"><div class="soc-ico snapchat"><i class="fa-brands fa-snapchat"></i></div><span class="soc-prefix">snapchat.com/add/</span><input class="fc" id="f-snapchat" placeholder="username" type="text"></div>
+    <div class="soc-inp"><div class="soc-ico whatsapp"><i class="fa-brands fa-whatsapp"></i></div><span class="soc-prefix">WhatsApp #</span><input class="fc" id="f-whatsapp" placeholder="e.g. 15551234567" type="text"></div>
+    <div class="soc-inp"><div class="soc-ico telegram"><i class="fa-brands fa-telegram"></i></div><span class="soc-prefix">t.me/</span><input class="fc" id="f-telegram" placeholder="username" type="text"></div>
+  </div>
+
+  <div class="fsect">
+    <div class="fsect-title">Preferred way to reach out</div>
+    <div class="pill-group" id="pref-pills">
+      <div class="pill sel" data-val="sms" onclick="selectPill(this,'pref-pills')">SMS / iMessage</div>
+      <div class="pill" data-val="instagram" onclick="selectPill(this,'pref-pills')">Instagram</div>
+      <div class="pill" data-val="twitter" onclick="selectPill(this,'pref-pills')">Twitter/X</div>
+      <div class="pill" data-val="facebook" onclick="selectPill(this,'pref-pills')">Facebook</div>
+      <div class="pill" data-val="linkedin" onclick="selectPill(this,'pref-pills')">LinkedIn</div>
+      <div class="pill" data-val="whatsapp" onclick="selectPill(this,'pref-pills')">WhatsApp</div>
+      <div class="pill" data-val="telegram" onclick="selectPill(this,'pref-pills')">Telegram</div>
+      <div class="pill" data-val="snapchat" onclick="selectPill(this,'pref-pills')">Snapchat</div>
+    </div>
+  </div>
+
+  <div class="mfooter">
+    <button class="btn-sec" onclick="closeContactModal()">Cancel</button>
+    <button class="btn-primary" onclick="saveContact()"><i class="fa-solid fa-floppy-disk"></i> Save Contact</button>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════
+     MESSAGE MODAL
+══════════════════════════════════════ -->
+<div class="overlay" id="msgOverlay">
+<div class="modal msg-modal">
+  <div class="modal-hdr">
+    <div class="modal-title">Generate Nudge</div>
+    <div class="ai-badge"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Message</div>
+    <button class="modal-x" onclick="closeMsgModal()"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div class="contact-prev" id="msg-prev"></div>
+  <div class="msg-box" id="msg-box"><div class="dots"><span></span><span></span><span></span></div></div>
+  <div class="msg-btns" id="msg-btns"></div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════
+     CONFIRM DELETE MODAL
+══════════════════════════════════════ -->
+<div class="overlay" id="confirmOverlay">
+<div class="modal confirm-modal">
+  <div class="confirm-body">
+    <div class="confirm-icon">🗑️</div>
+    <h3>Remove contact?</h3>
+    <p id="confirm-text">This will permanently delete this contact from Nudge.</p>
+  </div>
+  <div class="mfooter">
+    <button class="btn-sec" onclick="closeConfirm()">Cancel</button>
+    <button class="btn-danger" id="confirm-ok" onclick="confirmDelete()">Remove</button>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SETTINGS MODAL
+══════════════════════════════════════ -->
+<div class="overlay" id="settingsOverlay">
+<div class="modal settings-modal">
+  <div class="modal-hdr">
+    <div class="modal-title">Settings</div>
+    <button class="modal-x" onclick="closeSettings()"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+
+  <div class="fsect">
+    <div class="fsect-title">Notifications</div>
+    <div class="toggle-row">
+      <div><div class="toggle-lbl">Browser notifications</div><div class="toggle-sub">Get reminded when contacts are due</div></div>
+      <label class="toggle"><input type="checkbox" id="notif-toggle" onchange="toggleNotifSetting()"><span class="tslider"></span></label>
+    </div>
+    <div class="toggle-row">
+      <div><div class="toggle-lbl">Notification time</div><div class="toggle-sub">When to send daily reminders</div></div>
+      <input class="fc" type="time" id="notif-time" value="09:00" style="width:110px" onchange="saveSetting('notifTime', this.value)">
+    </div>
+  </div>
+
+  <div class="fsect">
+    <div class="fsect-title">Message AI</div>
+    <div class="fg">
+      <label>Anthropic API Key <span style="font-weight:400;color:var(--muted)">(optional — enables real Claude AI messages)</span></label>
+      <input class="fc" type="password" id="s-apikey" placeholder="sk-ant-…" oninput="saveSetting('apiKey', this.value)">
+    </div>
+    <p style="font-size:11px;color:var(--muted);margin-top:-4px">Without a key, Nudge uses smart message templates. With a key, messages are generated by Claude.</p>
+  </div>
+
+  <div class="fsect">
+    <div class="fsect-title">Add to Your Phone</div>
+    <div class="pwa-banner">
+      <h4><i class="fa-solid fa-mobile-screen"></i> Install Nudge as an App</h4>
+      <p>Add Nudge to your home screen for push notifications and offline access — no App Store required.</p>
+      <ul class="pwa-steps">
+        <li><b>iPhone:</b> Open in Safari → Share <i class="fa-solid fa-arrow-up-from-bracket"></i> → "Add to Home Screen"</li>
+        <li><b>Android:</b> Open in Chrome → Menu ⋮ → "Add to Home Screen"</li>
+        <li><b>Mac/PC:</b> Look for the install icon in the browser address bar</li>
+      </ul>
+    </div>
+    <p style="font-size:11px;color:var(--muted)">⚠️ Must be served over <b>http://</b> or <b>https://</b> — not from a local file. Use <a href="https://pages.github.com" target="_blank" style="color:var(--primary)">GitHub Pages</a> (free) to host it.</p>
+  </div>
+
+  <div class="fsect">
+    <div class="fsect-title">Import Contacts</div>
+    <div class="import-opt" onclick="triggerImport('Vcf')">
+      <div class="import-ic" style="background:#EEEEFF"><i class="fa-solid fa-address-book" style="color:#7C6FFF"></i></div>
+      <div>
+        <div style="font-size:13px;font-weight:600">iPhone / Android (.vcf)</div>
+        <div style="font-size:11px;color:var(--muted)">Export your contacts as vCard from Contacts app</div>
+      </div>
+      <i class="fa-solid fa-chevron-right chevron"></i>
+    </div>
+    <div class="import-opt" onclick="triggerImport('Csv')">
+      <div class="import-ic" style="background:#F0FFF4"><i class="fa-brands fa-google" style="color:#16A34A"></i></div>
+      <div>
+        <div style="font-size:13px;font-weight:600">Google Contacts (.csv)</div>
+        <div style="font-size:11px;color:var(--muted)">Export from contacts.google.com → Google CSV</div>
+      </div>
+      <i class="fa-solid fa-chevron-right chevron"></i>
+    </div>
+    <div class="import-opt" onclick="triggerImport('Json')">
+      <div class="import-ic" style="background:#FFF8F0"><i class="fa-solid fa-file-code" style="color:#F59E0B"></i></div>
+      <div>
+        <div style="font-size:13px;font-weight:600">Nudge Backup (.json)</div>
+        <div style="font-size:11px;color:var(--muted)">Restore a previously exported Nudge file</div>
+      </div>
+      <i class="fa-solid fa-chevron-right chevron"></i>
+    </div>
+    <div class="import-result hidden" id="import-result"></div>
+    <input type="file" id="importVcf"  accept=".vcf"  style="display:none" onchange="importData(event,'vcf')">
+    <input type="file" id="importCsv"  accept=".csv"  style="display:none" onchange="importData(event,'csv')">
+    <input type="file" id="importJson" accept=".json" style="display:none" onchange="importData(event,'json')">
+  </div>
+
+  <div class="fsect">
+    <div class="fsect-title">Export &amp; Backup</div>
+    <button class="btn-sec" onclick="exportData()"><i class="fa-solid fa-download"></i> Export as JSON</button>
+  </div>
+
+  <div class="mfooter">
+    <button class="btn-primary" onclick="closeSettings()">Done</button>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════
+     GROUP MANAGER MODAL
+══════════════════════════════════════ -->
+<div class="overlay" id="groupOverlay">
+<div class="modal" style="max-width:420px">
+  <div class="modal-hdr">
+    <div class="modal-title">Manage Groups</div>
+    <button class="modal-x" onclick="closeGroupManager()"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div id="groups-list"></div>
+  <div class="fsect" style="margin-top:14px">
+    <div class="fsect-title">Add New Group</div>
+    <div class="fg"><label>Group Name</label><input class="fc" id="new-grp-name" placeholder="e.g. Book Club" type="text"></div>
+    <div class="fg"><label>Color</label>
+      <div class="swatches" id="grp-swatches"></div>
+    </div>
+    <div class="fg"><label>Icon</label>
+      <div class="pill-group" id="grp-icon-pills" style="margin-top:4px">
+        <div class="pill sel" data-val="fa-users" onclick="selectPill(this,'grp-icon-pills')"><i class="fa-solid fa-users"></i></div>
+        <div class="pill" data-val="fa-heart" onclick="selectPill(this,'grp-icon-pills')"><i class="fa-solid fa-heart"></i></div>
+        <div class="pill" data-val="fa-house" onclick="selectPill(this,'grp-icon-pills')"><i class="fa-solid fa-house"></i></div>
+        <div class="pill" data-val="fa-briefcase" onclick="selectPill(this,'grp-icon-pills')"><i class="fa-solid fa-briefcase"></i></div>
+        <div class="pill" data-val="fa-star" onclick="selectPill(this,'grp-icon-pills')"><i class="fa-solid fa-star"></i></div>
+        <div class="pill" data-val="fa-graduation-cap" onclick="selectPill(this,'grp-icon-pills')"><i class="fa-solid fa-graduation-cap"></i></div>
+        <div class="pill" data-val="fa-church" onclick="selectPill(this,'grp-icon-pills')"><i class="fa-solid fa-church"></i></div>
+        <div class="pill" data-val="fa-map-pin" onclick="selectPill(this,'grp-icon-pills')"><i class="fa-solid fa-map-pin"></i></div>
+        <div class="pill" data-val="fa-dumbbell" onclick="selectPill(this,'grp-icon-pills')"><i class="fa-solid fa-dumbbell"></i></div>
+        <div class="pill" data-val="fa-music" onclick="selectPill(this,'grp-icon-pills')"><i class="fa-solid fa-music"></i></div>
+      </div>
+    </div>
+    <button class="btn-primary" onclick="addGroup()"><i class="fa-solid fa-plus"></i> Add Group</button>
+  </div>
+  <div class="mfooter">
+    <button class="btn-primary" onclick="closeGroupManager()">Done</button>
+  </div>
+</div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════════════════════
+const SWATCH_COLORS = ['#FF6B6B','#FF9800','#FFD600','#4CAF50','#4ECDC4','#45B7D1','#7C6FFF','#E91E63','#9C27B0','#795548','#607D8B','#2196F3'];
+
+const DEFAULT_GROUPS = [
+  {id:'close-friends', name:'Close Friends', color:'#FF6B6B', icon:'fa-heart'},
+  {id:'family',        name:'Family',        color:'#45B7D1', icon:'fa-house'},
+  {id:'work',          name:'Work',          color:'#607D8B', icon:'fa-briefcase'},
+  {id:'mission',       name:'Mission/Church',color:'#9C27B0', icon:'fa-church'},
+  {id:'college',       name:'College',       color:'#4CAF50', icon:'fa-graduation-cap'},
+  {id:'high-school',   name:'High School',   color:'#FF9800', icon:'fa-star'},
+  {id:'neighborhood',  name:'Neighborhood',  color:'#4ECDC4', icon:'fa-map-pin'},
+];
+
+const SAMPLE_CONTACTS = [
+  {id:uid(), name:'Sarah Johnson', phone:'+15551234567', birthday:'1992-03-15', group:'close-friends', preferredPlatform:'instagram', reminderFrequency:'monthly', lastContacted:'2026-03-10', notes:'Met at yoga class. Loves hiking and cooking Italian food.', social:{instagram:'sarahjohnson',twitter:'',facebook:'',linkedin:'',tiktok:'',snapchat:'',whatsapp:'',telegram:''}},
+  {id:uid(), name:'Mike Chen',     phone:'+15559876543', birthday:'1988-07-22', group:'work',          preferredPlatform:'linkedin', reminderFrequency:'quarterly',lastContacted:'2026-02-01', notes:'Former colleague at Acme Corp. Great mentor.',            social:{instagram:'',twitter:'mikec',facebook:'',linkedin:'mikechen',tiktok:'',snapchat:'',whatsapp:'',telegram:''}},
+  {id:uid(), name:'Mom',           phone:'+15550001111', birthday:'1958-11-03', group:'family',        preferredPlatform:'sms',      reminderFrequency:'weekly',    lastContacted:'2026-04-28', notes:'Call every Sunday evening.',                            social:{instagram:'',twitter:'',facebook:'',linkedin:'',tiktok:'',snapchat:'',whatsapp:'15550001111',telegram:''}},
+  {id:uid(), name:'Elder Rodriguez',phone:'+15553334444',birthday:'1990-04-30', group:'mission',       preferredPlatform:'whatsapp', reminderFrequency:'monthly',   lastContacted:'2026-01-15', notes:'Served together. Incredible guy.',                       social:{instagram:'elrod90',twitter:'',facebook:'miguelrod',linkedin:'',tiktok:'',snapchat:'',whatsapp:'15553334444',telegram:''}},
+  {id:uid(), name:'Jess Park',     phone:'',            birthday:'1995-05-02', group:'college',        preferredPlatform:'instagram',reminderFrequency:'biweekly',   lastContacted:'2026-04-20', notes:'Roommate sophomore year. Now in NYC.',                  social:{instagram:'jesspark',twitter:'jessparknyc',facebook:'',linkedin:'',tiktok:'jesspark',snapchat:'',whatsapp:'',telegram:''}},
+];
+
+let state = {
+  contacts: [],
+  groups: [],
+  selectedGroup: null,
+  searchQuery: '',
+  pendingDeleteId: null,
+  editingId: null,
+  msgContactId: null,
+  msgText: '',
+  settings: {notifEnabled: false, notifTime: '09:00', apiKey: ''},
+};
+
+// ══════════════════════════════════════════════════════════════
+//  UTILS
+// ══════════════════════════════════════════════════════════════
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function getAvatarColor(name){const c=['#FF6B6B','#4ECDC4','#45B7D1','#96CEB4','#FFB347','#DDA0DD','#7C6FFF','#FF9800','#4CAF50','#E91E63','#2196F3','#795548'];let h=0;for(let i=0;i<name.length;i++)h=name.charCodeAt(i)+((h<<5)-h);return c[Math.abs(h)%c.length]}
+function initials(name){return name.split(' ').map(n=>n[0]||'').join('').substring(0,2).toUpperCase()||'?'}
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)]}
+
+const FREQ_DAYS={weekly:7,biweekly:14,monthly:30,quarterly:90,yearly:365,'birthday-only':Infinity};
+
+function daysSince(dateStr){
+  if(!dateStr) return Infinity;
+  return Math.round((new Date()-new Date(dateStr))/(864e5));
+}
+
+function parseBirthday(bd){
+  if(!bd) return null;
+  const d=new Date(bd+'T12:00:00');
+  return{month:d.getMonth()+1,day:d.getDate()};
+}
+
+function daysUntilBirthday(bd){
+  if(!bd) return null;
+  const b=parseBirthday(bd);
+  const today=new Date();
+  let next=new Date(today.getFullYear(),b.month-1,b.day);
+  if(next<today) next.setFullYear(today.getFullYear()+1);
+  return Math.round((next-today)/864e5);
+}
+
+function formatBirthday(bd){
+  if(!bd) return '';
+  const d=new Date(bd+'T12:00:00');
+  return d.toLocaleDateString('en-US',{month:'long',day:'numeric'});
+}
+
+function getContactStatus(c){
+  const dub=daysUntilBirthday(c.birthday);
+  if(dub!==null && dub<=7) return 'birthday';
+  if(!c.lastContacted) return 'new';
+  const ds=daysSince(c.lastContacted);
+  const fd=FREQ_DAYS[c.reminderFrequency]||30;
+  if(fd===Infinity) return 'on-track';
+  if(ds>=fd*1.5) return 'overdue';
+  if(ds>=fd) return 'due-soon';
+  return 'on-track';
+}
+
+function getGroupById(id){return state.groups.find(g=>g.id===id)}
+
+// ══════════════════════════════════════════════════════════════
+//  PERSISTENCE
+// ══════════════════════════════════════════════════════════════
+function save(){
+  localStorage.setItem('nudge_contacts',JSON.stringify(state.contacts));
+  localStorage.setItem('nudge_groups',JSON.stringify(state.groups));
+  localStorage.setItem('nudge_settings',JSON.stringify(state.settings));
+}
+
+function load(){
+  try{
+    const c=localStorage.getItem('nudge_contacts');
+    const g=localStorage.getItem('nudge_groups');
+    const s=localStorage.getItem('nudge_settings');
+    state.contacts=c?JSON.parse(c):SAMPLE_CONTACTS;
+    state.groups=g?JSON.parse(g):DEFAULT_GROUPS;
+    state.settings=s?{...state.settings,...JSON.parse(s)}:state.settings;
+    if(!c) save(); // persist samples on first load
+  }catch(e){state.contacts=SAMPLE_CONTACTS;state.groups=DEFAULT_GROUPS}
+}
+
+function saveSetting(key,val){state.settings[key]=val;save()}
+
+// ══════════════════════════════════════════════════════════════
+//  MESSAGE GENERATION
+// ══════════════════════════════════════════════════════════════
+const MSGS={
+  bday_today:[
+    "Happy Birthday {name}! 🎉 I was just thinking about you and wanted to send some birthday love your way. Hope your day is absolutely amazing — you deserve it!",
+    "HBD {name}!! 🥳 Just wanted to take a moment to say how glad I am to know you. Hope this birthday brings you everything you've been hoping for!",
+    "Happy Birthday {name}! 🎂 Wishing you the happiest of days and an even better year ahead. Thinking of you today!",
+    "It's {name}'s birthday!! 🎈 Just had to reach out and say I'm so grateful for you. Hope your day is as wonderful as you are!",
+  ],
+  bday_soon:[
+    "Hey {name}! Your birthday is just around the corner and I didn't want to miss it. Already looking forward to celebrating you! 🎉",
+    "{name}! With your birthday coming up soon, I wanted to reach out early and say how much you mean to me. Can't wait to celebrate you! 🎂",
+    "Hey {name}, your birthday is almost here! Couldn't wait to reach out — hope you have the most incredible celebration. 🎈",
+  ],
+  bday_past:[
+    "Hey {name}! I know I'm a little late — but happy belated birthday! 🎂 I hope you had the most incredible celebration. How was it?",
+    "{name}! Better late than never — happy belated birthday! 🎉 Hope your day was fantastic. Tell me all about it!",
+  ],
+  very_overdue:[
+    "Hey {name}! It's been way too long — I was thinking about you today and realized I really miss our conversations. How have you been? What's new in your world?",
+    "{name}! I can't believe how fast time flies. I was going through some old memories and you came to mind. I hope you're doing amazing — would love to catch up!",
+    "Hey {name}, you randomly popped into my head today and I felt a little guilty for not reaching out sooner. I genuinely miss you! How's life been treating you?",
+    "{name}! I've been meaning to reach out for a while now. Life gets so busy — but I miss you! Would love to hear how things have been going.",
+  ],
+  overdue:[
+    "Hey {name}! It's been a minute — hope you're doing well! What have you been up to lately?",
+    "{name}! Just thinking about you and wanted to check in. How's everything going?",
+    "Hey {name}! I feel like it's been a while. Hope life is treating you well. What's new?",
+    "{name}! Hope things are going great. I was just thinking about you and figured I'd reach out. How have you been?",
+  ],
+  regular:[
+    "Hey {name}! Just dropping a quick hello your way. Hope your week is going great! ✌️",
+    "{name}! Thinking of you today — hope life is treating you well. What's going on in your world?",
+    "Hey {name}! Just wanted to say hi and see how things are going. Hope all is well!",
+    "{name}, hope things are going great for you! Just wanted to say hi and check in. 😊",
+    "Hey {name}! Just a quick hello from my end. Hope you're having a great one! What's new with you?",
+  ],
+  family:[
+    "Hey {name}! Just thinking about you and wanted to check in. How's everything going? Miss you!",
+    "{name}! Just wanted to say I love you and I'm thinking of you. We need to catch up soon! How's life?",
+    "Hey {name}! Hope you're doing well — it's been a bit since we've connected. What's going on in your world?",
+    "{name}! Thinking of you today. Hope everything is wonderful on your end — give me a call soon! ❤️",
+  ],
+  work:[
+    "Hey {name}! Hope work has been treating you well. It'd be great to catch up and see how things are going for you!",
+    "{name}! Just thinking about our time working together and wanted to reach out. Hope things are going great — what are you up to these days?",
+    "Hey {name}! Hope all is going well! Would love to reconnect and hear what you've been working on lately.",
+  ],
+  mission:[
+    "Hey {name}! I was just reminiscing and you came to mind — I miss you! How's life been since we last talked? Would love to hear how you're doing.",
+    "{name}! You randomly came to mind today and I'm so grateful for the memories we made together. How are things going for you?",
+    "Hey {name}! It's been too long. I was thinking about you and wanted to reach out. Hope you're doing amazing — what's new?",
+  ],
+};
+
+function generateMessageText(c){
+  const name=c.name.split(' ')[0];
+  const dub=daysUntilBirthday(c.birthday);
+  const ds=daysSince(c.lastContacted);
+  const grpName=(getGroupById(c.group)?.name||'').toLowerCase();
+
+  // Birthday logic
+  if(dub!==null){
+    if(dub===0) return pick(MSGS.bday_today).replace(/{name}/g,name);
+    if(dub<=4) return pick(MSGS.bday_soon).replace(/{name}/g,name);
+    // Passed recently (check other way around)
+    const b=parseBirthday(c.birthday);
+    const today=new Date();
+    const thisYearBday=new Date(today.getFullYear(),b.month-1,b.day);
+    const daysPast=Math.round((today-thisYearBday)/864e5);
+    if(daysPast>=0 && daysPast<=4) return pick(MSGS.bday_past).replace(/{name}/g,name);
+  }
+
+  // Time-based
+  if(ds>=90) return pick(MSGS.very_overdue).replace(/{name}/g,name);
+  if(ds>=30) return pick(MSGS.overdue).replace(/{name}/g,name);
+
+  // Group-based
+  if(grpName.includes('family')) return pick(MSGS.family).replace(/{name}/g,name);
+  if(grpName.includes('work')) return pick(MSGS.work).replace(/{name}/g,name);
+  if(grpName.includes('mission')||grpName.includes('church')) return pick(MSGS.mission).replace(/{name}/g,name);
+  return pick(MSGS.regular).replace(/{name}/g,name);
+}
+
+async function generateWithClaude(c, apiKey){
+  const name=c.name.split(' ')[0];
+  const grp=getGroupById(c.group)?.name||'friend';
+  const dub=daysUntilBirthday(c.birthday);
+  const ds=daysSince(c.lastContacted);
+
+  let context=`Write a warm, casual, 2-3 sentence message to reach out to ${name} (a ${grp}).`;
+  if(dub===0) context+=` Today is their birthday!`;
+  else if(dub!==null && dub<=4) context+=` Their birthday is in ${dub} days.`;
+  if(ds>=90) context+=` It has been over 90 days since last contact.`;
+  else if(ds>=30) context+=` It has been about ${ds} days since last contact.`;
+  if(c.notes) context+=` Notes about them: ${c.notes}`;
+  context+=` Be warm and genuine. Just the message text, no quotes.`;
+
+  const resp=await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'x-api-key':apiKey,'anthropic-version':'2023-06-01','content-type':'application/json','anthropic-dangerous-direct-browser-access':'true'},
+    body:JSON.stringify({model:'claude-haiku-4-5-20251001',max_tokens:200,messages:[{role:'user',content:context}]})
+  });
+  if(!resp.ok) throw new Error('API error');
+  const data=await resp.json();
+  return data.content[0].text.trim();
+}
+
+// ══════════════════════════════════════════════════════════════
+//  RENDER SIDEBAR
+// ══════════════════════════════════════════════════════════════
+function renderSidebar(){
+  const all=state.contacts.length;
+  document.getElementById('ct-all').textContent=all;
+
+  const container=document.getElementById('sb-groups');
+  container.innerHTML=state.groups.map(g=>{
+    const cnt=state.contacts.filter(c=>c.group===g.id).length;
+    const active=state.selectedGroup===g.id?'active':'';
+    return`<div class="sb-item ${active}" onclick="selectGroup('${g.id}')">
+      <span class="gdot" style="background:${g.color}"></span>
+      ${g.name}<span class="ct">${cnt}</span></div>`;
+  }).join('');
+
+  // Highlight all-contacts item
+  document.getElementById('sb-all').className='sb-item'+(state.selectedGroup===null?' active':'');
+}
+
+// ══════════════════════════════════════════════════════════════
+//  RENDER CONTACTS
+// ══════════════════════════════════════════════════════════════
+function filteredContacts(){
+  let list=state.contacts.filter(c=>{
+    if(state.selectedGroup && c.group!==state.selectedGroup) return false;
+    if(state.searchQuery){
+      const q=state.searchQuery.toLowerCase();
+      if(!c.name.toLowerCase().includes(q) && !c.phone.includes(q)) return false;
+    }
+    return true;
+  });
+  const sort=document.getElementById('sortSel')?.value||'name';
+  if(sort==='name') list.sort((a,b)=>a.name.localeCompare(b.name));
+  else if(sort==='due') list.sort((a,b)=>{
+    const order={overdue:0,'due-soon':1,new:2,birthday:3,'on-track':4};
+    return(order[getContactStatus(a)]||4)-(order[getContactStatus(b)]||4);
+  });
+  else if(sort==='birthday') list.sort((a,b)=>{
+    const da=daysUntilBirthday(a.birthday)??9999;
+    const db=daysUntilBirthday(b.birthday)??9999;
+    return da-db;
+  });
+  else if(sort==='recent') list.sort((a,b)=>daysSince(a.lastContacted)-daysSince(b.lastContacted));
+  return list;
+}
+
+const PLATFORM_META={
+  sms:      {icon:'fa-comment-sms',  color:'#4CAF50', label:'SMS', class:'phone'},
+  instagram:{icon:'fa-instagram',    color:'#E1306C', label:'Instagram', class:'instagram'},
+  twitter:  {icon:'fa-x-twitter',    color:'#000',    label:'Twitter/X', class:'twitter'},
+  facebook: {icon:'fa-facebook-f',   color:'#1877F2', label:'Facebook', class:'facebook'},
+  linkedin: {icon:'fa-linkedin-in',  color:'#0A66C2', label:'LinkedIn', class:'linkedin'},
+  tiktok:   {icon:'fa-tiktok',       color:'#000',    label:'TikTok', class:'tiktok'},
+  snapchat: {icon:'fa-snapchat',     color:'#FFFC00', label:'Snapchat', class:'snapchat'},
+  whatsapp: {icon:'fa-whatsapp',     color:'#25D366', label:'WhatsApp', class:'whatsapp'},
+  telegram: {icon:'fa-telegram',     color:'#2CA5E0', label:'Telegram', class:'telegram'},
+};
+
+function getSocialLinks(c){
+  const links=[];
+  if(c.phone) links.push({platform:'sms',url:`sms:${c.phone.replace(/\D/g,'')}`,label:'SMS/iMessage'});
+  if(c.social.instagram) links.push({platform:'instagram',url:`https://instagram.com/${c.social.instagram}`,label:'Instagram'});
+  if(c.social.twitter) links.push({platform:'twitter',url:`https://x.com/${c.social.twitter}`,label:'Twitter/X'});
+  if(c.social.facebook) links.push({platform:'facebook',url:`https://facebook.com/${c.social.facebook}`,label:'Facebook'});
+  if(c.social.linkedin) links.push({platform:'linkedin',url:`https://linkedin.com/in/${c.social.linkedin}`,label:'LinkedIn'});
+  if(c.social.tiktok) links.push({platform:'tiktok',url:`https://tiktok.com/@${c.social.tiktok}`,label:'TikTok'});
+  if(c.social.snapchat) links.push({platform:'snapchat',url:`https://snapchat.com/add/${c.social.snapchat}`,label:'Snapchat'});
+  if(c.social.whatsapp) links.push({platform:'whatsapp',url:`https://wa.me/${c.social.whatsapp.replace(/\D/g,'')}`,label:'WhatsApp'});
+  if(c.social.telegram) links.push({platform:'telegram',url:`https://t.me/${c.social.telegram}`,label:'Telegram'});
+  return links;
+}
+
+function renderContacts(){
+  const list=filteredContacts();
+  const grid=document.getElementById('grid');
+
+  // Stats
+  document.getElementById('stat-total').textContent=state.contacts.length;
+  const due=state.contacts.filter(c=>{const s=getContactStatus(c);return s==='overdue'||s==='due-soon'||s==='new'}).length;
+  document.getElementById('stat-due').textContent=due;
+  const bdaySoon=state.contacts.filter(c=>{const d=daysUntilBirthday(c.birthday);return d!==null&&d<=7}).length;
+  document.getElementById('stat-bday').textContent=bdaySoon;
+
+  // Birthday banner
+  const banner=document.getElementById('bday-banner');
+  const bdayContacts=state.contacts.filter(c=>{const d=daysUntilBirthday(c.birthday);return d!==null&&d<=7}).sort((a,b)=>daysUntilBirthday(a.birthday)-daysUntilBirthday(b.birthday));
+  if(bdayContacts.length){
+    banner.classList.remove('hidden');
+    const first=bdayContacts[0];
+    const d=daysUntilBirthday(first.birthday);
+    let msg=d===0?`🎂 Today is ${first.name}'s birthday! Don't forget to reach out.`:`🎉 ${first.name}'s birthday is in ${d} day${d===1?'':'s'}!`;
+    if(bdayContacts.length>1) msg+=` (+${bdayContacts.length-1} more)`;
+    document.getElementById('bday-banner-text').textContent=msg;
+  } else {
+    banner.classList.add('hidden');
+  }
+
+  // Title
+  const grp=state.selectedGroup?getGroupById(state.selectedGroup):null;
+  document.getElementById('main-title').textContent=grp?grp.name:'All Contacts';
+  document.getElementById('contacts-count-label').textContent=`${list.length} contact${list.length!==1?'s':''}`;
+
+  if(!list.length){
+    grid.innerHTML=`<div class="empty"><div class="ei">👥</div><h3>${state.searchQuery?'No results found':'No contacts yet'}</h3><p>${state.searchQuery?'Try a different search term':'Click "Add Contact" to add your first person.'}</p></div>`;
+    return;
+  }
+
+  grid.innerHTML=list.map(c=>{
+    const status=getContactStatus(c);
+    const color=getAvatarColor(c.name);
+    const grpObj=getGroupById(c.group);
+    const links=getSocialLinks(c);
+    const dub=daysUntilBirthday(c.birthday);
+
+    const statusLabel={
+      'on-track':'<span class="status-badge on-track"><i class="fa-solid fa-check"></i> On track</span>',
+      'due-soon':'<span class="status-badge due-soon"><i class="fa-solid fa-clock"></i> Due soon</span>',
+      'overdue': '<span class="status-badge overdue"><i class="fa-solid fa-triangle-exclamation"></i> Overdue</span>',
+      'new':     '<span class="status-badge new"><i class="fa-solid fa-sparkles"></i> New</span>',
+      'birthday':'<span class="status-badge birthday"><i class="fa-solid fa-cake-candles"></i> Birthday!</span>',
+    }[status]||'';
+
+    const bdayText=c.birthday?`<div class="meta-row"><i class="fa-solid fa-cake-candles"></i>${formatBirthday(c.birthday)}${dub!==null?` <span style="color:#9333EA;font-weight:600">(${dub===0?'Today!':dub+'d away'})</span>`:''}</div>`:'';
+    const lastText=c.lastContacted?`<div class="meta-row"><i class="fa-regular fa-clock"></i>Last contact: ${daysSince(c.lastContacted)} days ago ${statusLabel}</div>`:`<div class="meta-row"><i class="fa-regular fa-clock"></i>Never contacted ${statusLabel}</div>`;
+    const freqText=`<div class="meta-row"><i class="fa-solid fa-rotate"></i>${({weekly:'Weekly',biweekly:'Bi-weekly',monthly:'Monthly',quarterly:'Quarterly',yearly:'Yearly','birthday-only':'Birthday only'})[c.reminderFrequency]||c.reminderFrequency}</div>`;
+
+    const socialHtml=links.map(l=>{
+      const pm=PLATFORM_META[l.platform]||{};
+      return`<a class="slink ${pm.class||l.platform}" href="${l.url}" target="_blank" rel="noopener" title="${l.label}">
+        <i class="fa-brands ${pm.icon||'fa-link'}"></i>
+        <span class="slink-tip">${l.label}</span></a>`;
+    }).join('');
+
+    return`<div class="card ${status==='overdue'?'overdue':status==='due-soon'?'due-soon':status==='birthday'?'birthday':''}" id="card-${c.id}">
+      <div class="card-hdr">
+        <div class="avatar" style="background:${color}">${initials(c.name)}</div>
+        <div class="card-name-bl">
+          <div class="card-name">${c.name}</div>
+          ${c.phone?`<div class="card-phone">${c.phone}</div>`:''}
+        </div>
+        <div class="card-acts-top">
+          <button class="ico-btn" onclick="openContactModal('${c.id}')" title="Edit"><i class="fa-solid fa-pen"></i></button>
+          <button class="ico-btn del" onclick="openConfirm('${c.id}')" title="Delete"><i class="fa-solid fa-trash"></i></button>
+        </div>
+      </div>
+      ${grpObj?`<span class="gbadge" style="background:${grpObj.color}22;color:${grpObj.color}"><i class="fa-solid ${grpObj.icon}" style="font-size:9px"></i>${grpObj.name}</span>`:''}
+      ${links.length?`<div class="social-row">${socialHtml}</div>`:''}
+      <div class="card-meta">
+        ${bdayText}
+        ${freqText}
+        ${lastText}
+      </div>
+      <div class="card-footer">
+        <button class="btn-nudge" onclick="openMsgModal('${c.id}')"><i class="fa-solid fa-wand-magic-sparkles"></i> Nudge</button>
+        <button class="btn-mark" onclick="markContacted('${c.id}')">✓ Contacted</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════════════════════
+//  CONTACT MODAL
+// ══════════════════════════════════════════════════════════════
+function openContactModal(id){
+  state.editingId=id||null;
+  document.getElementById('contactModalTitle').textContent=id?'Edit Contact':'Add Contact';
+
+  // Populate group dropdown
+  const sel=document.getElementById('f-group');
+  sel.innerHTML='<option value="">— Select group —</option>'+state.groups.map(g=>`<option value="${g.id}">${g.name}</option>`).join('');
+
+  if(id){
+    const c=state.contacts.find(x=>x.id===id);
+    if(!c) return;
+    document.getElementById('f-name').value=c.name;
+    document.getElementById('f-phone').value=c.phone||'';
+    document.getElementById('f-bday').value=c.birthday||'';
+    document.getElementById('f-group').value=c.group||'';
+    document.getElementById('f-freq').value=c.reminderFrequency||'monthly';
+    document.getElementById('f-notes').value=c.notes||'';
+    document.getElementById('f-instagram').value=c.social?.instagram||'';
+    document.getElementById('f-twitter').value=c.social?.twitter||'';
+    document.getElementById('f-facebook').value=c.social?.facebook||'';
+    document.getElementById('f-linkedin').value=c.social?.linkedin||'';
+    document.getElementById('f-tiktok').value=c.social?.tiktok||'';
+    document.getElementById('f-snapchat').value=c.social?.snapchat||'';
+    document.getElementById('f-whatsapp').value=c.social?.whatsapp||'';
+    document.getElementById('f-telegram').value=c.social?.telegram||'';
+    // preferred platform
+    document.querySelectorAll('#pref-pills .pill').forEach(p=>{
+      p.classList.toggle('sel',p.dataset.val===c.preferredPlatform);
+    });
+  } else {
+    ['f-name','f-phone','f-bday','f-notes','f-instagram','f-twitter','f-facebook','f-linkedin','f-tiktok','f-snapchat','f-whatsapp','f-telegram'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('f-group').value='';
+    document.getElementById('f-freq').value='monthly';
+    document.querySelectorAll('#pref-pills .pill').forEach((p,i)=>p.classList.toggle('sel',i===0));
+  }
+  document.getElementById('contactOverlay').classList.add('on');
+}
+
+function closeContactModal(){document.getElementById('contactOverlay').classList.remove('on')}
+
+function saveContact(){
+  const name=document.getElementById('f-name').value.trim();
+  if(!name){toast('Please enter a name','warn');return}
+  const prefPill=document.querySelector('#pref-pills .pill.sel');
+  const c={
+    id:state.editingId||uid(),
+    name,
+    phone:document.getElementById('f-phone').value.trim(),
+    birthday:document.getElementById('f-bday').value,
+    group:document.getElementById('f-group').value,
+    preferredPlatform:prefPill?.dataset.val||'sms',
+    reminderFrequency:document.getElementById('f-freq').value,
+    notes:document.getElementById('f-notes').value.trim(),
+    lastContacted:state.editingId?state.contacts.find(x=>x.id===state.editingId)?.lastContacted||null:null,
+    social:{
+      instagram:document.getElementById('f-instagram').value.trim().replace('@',''),
+      twitter:document.getElementById('f-twitter').value.trim().replace('@',''),
+      facebook:document.getElementById('f-facebook').value.trim(),
+      linkedin:document.getElementById('f-linkedin').value.trim(),
+      tiktok:document.getElementById('f-tiktok').value.trim().replace('@',''),
+      snapchat:document.getElementById('f-snapchat').value.trim(),
+      whatsapp:document.getElementById('f-whatsapp').value.trim().replace(/\D/g,''),
+      telegram:document.getElementById('f-telegram').value.trim().replace('@',''),
+    }
+  };
+  if(state.editingId){
+    const idx=state.contacts.findIndex(x=>x.id===state.editingId);
+    if(idx>=0) state.contacts[idx]=c;
+  } else {
+    state.contacts.push(c);
+  }
+  save();
+  closeContactModal();
+  renderSidebar();
+  renderContacts();
+  toast(state.editingId?'Contact updated!':'Contact added!','success');
+}
+
+// ══════════════════════════════════════════════════════════════
+//  MESSAGE MODAL
+// ══════════════════════════════════════════════════════════════
+async function openMsgModal(id){
+  const c=state.contacts.find(x=>x.id===id);
+  if(!c) return;
+  state.msgContactId=id;
+  state.msgText='';
+
+  const color=getAvatarColor(c.name);
+  const grpObj=getGroupById(c.group);
+
+  document.getElementById('msg-prev').innerHTML=`
+    <div class="prev-av" style="background:${color}">${initials(c.name)}</div>
+    <div><div class="prev-name">${c.name}</div>
+    <div class="prev-group">${grpObj?.name||'Contact'}</div></div>`;
+
+  // Show loading
+  const box=document.getElementById('msg-box');
+  box.classList.add('loading');
+  box.innerHTML='<div class="dots"><span></span><span></span><span></span></div>';
+  document.getElementById('msg-btns').innerHTML='';
+  document.getElementById('msgOverlay').classList.add('on');
+
+  // Generate
+  await new Promise(r=>setTimeout(r,600));
+  try{
+    if(state.settings.apiKey){
+      state.msgText=await generateWithClaude(c,state.settings.apiKey);
+    } else {
+      state.msgText=generateMessageText(c);
+    }
+  } catch(e){
+    state.msgText=generateMessageText(c);
+  }
+
+  box.classList.remove('loading');
+  box.textContent=state.msgText;
+
+  // Build send buttons
+  const links=getSocialLinks(c);
+  const preferred=c.preferredPlatform||'sms';
+
+  // Sort preferred first
+  links.sort((a,b)=>a.platform===preferred?-1:b.platform===preferred?1:0);
+
+  const btns=links.slice(0,4).map(l=>{
+    const pm=PLATFORM_META[l.platform]||{};
+    const isPreferred=l.platform===preferred;
+    return`<button class="btn-send" style="background:${pm.color||'#555'}" onclick="sendVia('${l.platform}','${l.url}')">
+      <i class="fa-brands ${pm.icon}"></i>${isPreferred?pm.label+' (preferred)':pm.label}</button>`;
+  }).join('');
+
+  document.getElementById('msg-btns').innerHTML=`
+    ${btns}
+    <button class="btn-copy" id="copyBtn" onclick="copyMsg()"><i class="fa-regular fa-copy"></i> Copy</button>
+    <button class="btn-regen" onclick="regenMsg('${id}')"><i class="fa-solid fa-rotate"></i> Regenerate</button>`;
+}
+
+function closeMsgModal(){document.getElementById('msgOverlay').classList.remove('on')}
+
+async function regenMsg(id){
+  const box=document.getElementById('msg-box');
+  box.classList.add('loading');
+  box.innerHTML='<div class="dots"><span></span><span></span><span></span></div>';
+  await new Promise(r=>setTimeout(r,500));
+  const c=state.contacts.find(x=>x.id===id);
+  try{
+    state.msgText=state.settings.apiKey?await generateWithClaude(c,state.settings.apiKey):generateMessageText(c);
+  }catch(e){state.msgText=generateMessageText(c)}
+  box.classList.remove('loading');
+  box.textContent=state.msgText;
+  const btn=document.getElementById('copyBtn');
+  if(btn) btn.className='btn-copy';
+}
+
+function sendVia(platform, url){
+  if(!state.msgText) return;
+  // Copy message to clipboard then open platform
+  navigator.clipboard.writeText(state.msgText).catch(()=>{});
+
+  // For SMS/WhatsApp we can pre-fill
+  let openUrl=url;
+  const enc=encodeURIComponent(state.msgText);
+  if(platform==='sms') openUrl=url+'?body='+enc;
+  else if(platform==='whatsapp') openUrl=url+'?text='+enc;
+  else if(platform==='telegram') openUrl=url; // t.me doesn't support text param well
+
+  window.open(openUrl,'_blank');
+  toast('Message copied to clipboard. Opening '+PLATFORM_META[platform]?.label+'…');
+}
+
+function copyMsg(){
+  if(!state.msgText) return;
+  navigator.clipboard.writeText(state.msgText).then(()=>{
+    const btn=document.getElementById('copyBtn');
+    if(btn){btn.className='btn-copy copied';btn.innerHTML='<i class="fa-solid fa-check"></i> Copied!';}
+    setTimeout(()=>{if(btn){btn.className='btn-copy';btn.innerHTML='<i class="fa-regular fa-copy"></i> Copy';}},2000);
+  });
+}
+
+// ══════════════════════════════════════════════════════════════
+//  MARK CONTACTED
+// ══════════════════════════════════════════════════════════════
+function markContacted(id){
+  const c=state.contacts.find(x=>x.id===id);
+  if(!c) return;
+  c.lastContacted=new Date().toISOString().split('T')[0];
+  save();
+  renderContacts();
+  toast(`Marked ${c.name.split(' ')[0]} as contacted!`,'success');
+}
+
+// ══════════════════════════════════════════════════════════════
+//  DELETE
+// ══════════════════════════════════════════════════════════════
+function openConfirm(id){
+  state.pendingDeleteId=id;
+  const c=state.contacts.find(x=>x.id===id);
+  document.getElementById('confirm-text').textContent=`This will permanently remove ${c?.name||'this contact'} from Nudge.`;
+  document.getElementById('confirmOverlay').classList.add('on');
+}
+function closeConfirm(){document.getElementById('confirmOverlay').classList.remove('on')}
+function confirmDelete(){
+  if(!state.pendingDeleteId) return;
+  const name=state.contacts.find(x=>x.id===state.pendingDeleteId)?.name||'Contact';
+  state.contacts=state.contacts.filter(x=>x.id!==state.pendingDeleteId);
+  save();
+  closeConfirm();
+  renderSidebar();
+  renderContacts();
+  toast(`${name} removed`,'');
+}
+
+// ══════════════════════════════════════════════════════════════
+//  SETTINGS
+// ══════════════════════════════════════════════════════════════
+function openSettings(){
+  document.getElementById('notif-toggle').checked=state.settings.notifEnabled;
+  document.getElementById('notif-time').value=state.settings.notifTime||'09:00';
+  document.getElementById('s-apikey').value=state.settings.apiKey||'';
+  document.getElementById('settingsOverlay').classList.add('on');
+}
+function closeSettings(){document.getElementById('settingsOverlay').classList.remove('on')}
+
+function toggleNotifSetting(){
+  const checked=document.getElementById('notif-toggle').checked;
+  if(checked){
+    Notification.requestPermission().then(p=>{
+      state.settings.notifEnabled=p==='granted';
+      if(p!=='granted'){document.getElementById('notif-toggle').checked=false;toast('Notifications blocked. Check browser settings.','warn');}
+      else{toast('Notifications enabled!','success');scheduleNotifications();}
+      save();updateNotifBtn();
+    });
+  } else {
+    state.settings.notifEnabled=false;save();updateNotifBtn();
+  }
+}
+
+// ══════════════════════════════════════════════════════════════
+//  NOTIFICATIONS
+// ══════════════════════════════════════════════════════════════
+function toggleNotifications(){
+  if(!state.settings.notifEnabled){
+    Notification.requestPermission().then(p=>{
+      state.settings.notifEnabled=p==='granted';
+      save();updateNotifBtn();
+      if(p==='granted') toast('Notifications enabled!','success');
+      else toast('Notifications blocked by browser','warn');
+    });
+  } else {
+    state.settings.notifEnabled=false;save();updateNotifBtn();
+    toast('Notifications disabled');
+  }
+}
+
+function updateNotifBtn(){
+  const icon=document.getElementById('notif-icon');
+  const label=document.getElementById('notif-label');
+  if(state.settings.notifEnabled){
+    icon.className='fa-solid fa-bell ic';label.textContent='Notifications on';
+  } else {
+    icon.className='fa-solid fa-bell-slash ic';label.textContent='Enable notifications';
+  }
+}
+
+function checkAndNotify(){
+  if(!state.settings.notifEnabled || Notification.permission!=='granted') return;
+  const due=state.contacts.filter(c=>{const s=getContactStatus(c);return s==='overdue'||s==='birthday'});
+  due.forEach(c=>{
+    const s=getContactStatus(c);
+    const title=s==='birthday'?`🎂 ${c.name}'s birthday!`:`⏰ Time to nudge ${c.name}`;
+    const body=s==='birthday'?`Don't forget to wish ${c.name} a happy birthday!`:`It's been a while since you've connected with ${c.name}.`;
+    new Notification(title,{body,icon:'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">🔔</text></svg>'});
+  });
+}
+
+// ══════════════════════════════════════════════════════════════
+//  GROUP MANAGER
+// ══════════════════════════════════════════════════════════════
+let selectedSwatchColor='#7C6FFF';
+
+function openGroupManager(){
+  renderGroupManager();
+  document.getElementById('groupOverlay').classList.add('on');
+}
+function closeGroupManager(){
+  document.getElementById('groupOverlay').classList.remove('on');
+  renderSidebar();
+  // Repopulate group dropdown if contact modal open
+}
+
+function renderGroupManager(){
+  document.getElementById('groups-list').innerHTML=state.groups.map(g=>`
+    <div class="group-row">
+      <span class="gdot" style="background:${g.color}"></span>
+      <i class="fa-solid ${g.icon}" style="color:${g.color};font-size:13px"></i>
+      <span class="grp-name">${g.name}</span>
+      <span style="font-size:11px;color:var(--muted)">${state.contacts.filter(c=>c.group===g.id).length}</span>
+      ${!DEFAULT_GROUPS.find(d=>d.id===g.id)?`<button class="ico-btn del" onclick="deleteGroup('${g.id}')"><i class="fa-solid fa-trash"></i></button>`:''}
+    </div>`).join('');
+
+  // Swatches
+  document.getElementById('grp-swatches').innerHTML=SWATCH_COLORS.map(col=>
+    `<div class="swatch${col===selectedSwatchColor?' sel':''}" style="background:${col}" onclick="pickSwatch('${col}',this)"></div>`
+  ).join('');
+}
+
+function pickSwatch(color, el){
+  selectedSwatchColor=color;
+  document.querySelectorAll('#grp-swatches .swatch').forEach(s=>s.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+function addGroup(){
+  const name=document.getElementById('new-grp-name').value.trim();
+  if(!name){toast('Enter a group name','warn');return}
+  const iconPill=document.querySelector('#grp-icon-pills .pill.sel');
+  const icon=iconPill?.dataset.val||'fa-users';
+  state.groups.push({id:uid(),name,color:selectedSwatchColor,icon});
+  document.getElementById('new-grp-name').value='';
+  save();
+  renderGroupManager();
+  toast(`Group "${name}" added!`,'success');
+}
+
+function deleteGroup(id){
+  if(state.contacts.some(c=>c.group===id)){toast('Remove contacts from this group first','warn');return}
+  state.groups=state.groups.filter(g=>g.id!==id);
+  save();
+  renderGroupManager();
+}
+
+// ══════════════════════════════════════════════════════════════
+//  EXPORT / IMPORT
+// ══════════════════════════════════════════════════════════════
+function exportData(){
+  const data=JSON.stringify({contacts:state.contacts,groups:state.groups},null,2);
+  const blob=new Blob([data],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='nudge-contacts.json';
+  a.click();
+  toast('Contacts exported!','success');
+}
+
+function importData(e){
+  const file=e.target.files[0];
+  if(!file) return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    try{
+      const data=JSON.parse(ev.target.result);
+      if(data.contacts) state.contacts=[...state.contacts,...data.contacts];
+      if(data.groups) state.groups=[...state.groups,...data.groups.filter(g=>!state.groups.find(x=>x.id===g.id))];
+      save();renderSidebar();renderContacts();
+      toast(`Imported ${data.contacts?.length||0} contacts!`,'success');
+    }catch(err){toast('Invalid file format','warn')}
+  };
+  reader.readAsText(file);
+  e.target.value='';
+}
+
+// ══════════════════════════════════════════════════════════════
+//  MISC UI
+// ══════════════════════════════════════════════════════════════
+function selectGroup(id){state.selectedGroup=id;renderSidebar();renderContacts()}
+function onSearch(){state.searchQuery=document.getElementById('searchInput').value;renderContacts()}
+
+function selectPill(el,groupId){
+  document.querySelectorAll(`#${groupId} .pill`).forEach(p=>p.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+let toastTimer=null;
+function toast(msg,type=''){
+  const t=document.getElementById('toast');
+  const icons={success:'<i class="fa-solid fa-check-circle"></i>',warn:'<i class="fa-solid fa-triangle-exclamation"></i>','':'<i class="fa-solid fa-bell"></i>'};
+  t.innerHTML=(icons[type]||icons[''])+' '+msg;
+  t.className='toast'+(type?' '+type:'');
+  setTimeout(()=>t.classList.add('show'),10);
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),3200);
+}
+
+// Close modals on overlay click
+['contactOverlay','msgOverlay','confirmOverlay','settingsOverlay','groupOverlay'].forEach(id=>{
+  document.getElementById(id).addEventListener('click',function(e){
+    if(e.target===this) this.classList.remove('on');
+  });
+});
+
+// ══════════════════════════════════════════════════════════════
+//  IMPORT: triggerImport
+// ══════════════════════════════════════════════════════════════
+function triggerImport(type){document.getElementById('import'+type).click()}
+
+// ══════════════════════════════════════════════════════════════
+//  IMPORT: vCard (.vcf) parser
+// ══════════════════════════════════════════════════════════════
+function parseVCards(text){
+  const results=[];
+  // Unfold long lines (CRLF + whitespace = continuation)
+  text=text.replace(/\r\n[ \t]/g,'').replace(/\r/g,'\n');
+  const blocks=text.split(/BEGIN:VCARD/i).slice(1);
+  for(const block of blocks){
+    const lines=block.split('\n').map(l=>l.trim()).filter(Boolean);
+    const c={id:uid(),name:'',phone:'',birthday:'',group:'',preferredPlatform:'sms',
+              reminderFrequency:'monthly',lastContacted:null,notes:'',
+              social:{instagram:'',twitter:'',facebook:'',linkedin:'',tiktok:'',snapchat:'',whatsapp:'',telegram:''}};
+    for(const line of lines){
+      if(/^END:VCARD/i.test(line)) break;
+      const col=line.indexOf(':');
+      if(col<0) continue;
+      const key=line.slice(0,col).toUpperCase();
+      const val=line.slice(col+1).trim();
+      if(!val) continue;
+      if(key==='FN'||key==='N'&&!c.name){
+        // FN = formatted name (preferred); N = Lastname;Firstname;;;
+        if(key==='FN') c.name=val;
+        else if(!c.name){const p=val.split(';').filter(Boolean);c.name=p.reverse().join(' ').trim();}
+      } else if(key.startsWith('TEL')&&!c.phone){
+        c.phone=val.replace(/[^0-9+\-() ]/g,'');
+      } else if(key==='BDAY'||key==='BIRTHDAY'){
+        let bd=val.replace(/[^0-9\-]/g,'');
+        if(bd.startsWith('--')){bd='2000-'+bd.slice(2);if(bd.length===9)bd=bd.slice(0,5)+'0'+bd.slice(5);}
+        else if(bd.length===8) bd=`${bd.slice(0,4)}-${bd.slice(4,6)}-${bd.slice(6,8)}`;
+        if(bd.match(/^\d{4}-\d{2}-\d{2}$/)) c.birthday=bd;
+      } else if(key==='NOTE'){
+        c.notes=val.replace(/\\n/g,' ');
+      } else if(key.includes('INSTAGRAM')||key.includes('X-SOCIALPROFILE;TYPE=INSTAGRAM')){
+        if(!c.social.instagram) c.social.instagram=val.replace(/^@/,'').split('/').pop();
+      }
+    }
+    if(c.name) results.push(c);
+  }
+  return results;
+}
+
+// ══════════════════════════════════════════════════════════════
+//  IMPORT: Google Contacts CSV parser
+// ══════════════════════════════════════════════════════════════
+function parseCSVLine(line){
+  const r=[];let cur='',inQ=false;
+  for(let i=0;i<line.length;i++){
+    if(line[i]==='"'){if(inQ&&line[i+1]==='"'){cur+='"';i++;}else inQ=!inQ;}
+    else if(line[i]===','&&!inQ){r.push(cur);cur='';}
+    else cur+=line[i];
+  }
+  r.push(cur);return r;
+}
+
+function parseGoogleCSV(text){
+  const lines=text.split(/\r?\n/).filter(Boolean);
+  if(lines.length<2) return[];
+  const headers=parseCSVLine(lines[0]).map(h=>h.replace(/^"|"$/g,'').trim());
+  const results=[];
+  for(let i=1;i<lines.length;i++){
+    const vals=parseCSVLine(lines[i]);
+    const row={};
+    headers.forEach((h,idx)=>row[h]=(vals[idx]||'').replace(/^"|"$/g,'').trim());
+    const name=row['Name']||[row['Given Name'],row['Additional Name'],row['Family Name']].filter(Boolean).join(' ').trim();
+    if(!name) continue;
+    let phone='';
+    for(const h of headers){if(/phone.*value/i.test(h)&&row[h]){phone=row[h];break;}}
+    let birthday='';
+    if(row['Birthday']){
+      let bd=row['Birthday'];
+      if(bd.startsWith('--')){bd='2000'+bd.slice(1);if(bd.length===8)bd=`${bd.slice(0,4)}-${bd.slice(4,6)}-${bd.slice(6,8)}`;}
+      if(bd.match(/^\d{4}-\d{2}-\d{2}$/)) birthday=bd;
+    }
+    results.push({id:uid(),name,phone,birthday,group:'',preferredPlatform:'sms',
+      reminderFrequency:'monthly',lastContacted:null,notes:row['Notes']||'',
+      social:{instagram:'',twitter:'',facebook:'',linkedin:'',tiktok:'',snapchat:'',whatsapp:'',telegram:''}});
+  }
+  return results;
+}
+
+// ══════════════════════════════════════════════════════════════
+//  IMPORT: main handler (auto-detect or typed)
+// ══════════════════════════════════════════════════════════════
+function importData(e, format){
+  const file=e.target.files[0];
+  if(!file) return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    const text=ev.target.result;
+    let imported=[];
+    const fmt=format||(file.name.endsWith('.vcf')?'vcf':file.name.endsWith('.csv')?'csv':'json');
+    try{
+      if(fmt==='vcf'){
+        imported=parseVCards(text);
+      } else if(fmt==='csv'){
+        imported=parseGoogleCSV(text);
+      } else {
+        const data=JSON.parse(text);
+        if(data.contacts) imported=data.contacts;
+        if(data.groups) state.groups=[...state.groups,...data.groups.filter(g=>!state.groups.find(x=>x.id===g.id))];
+      }
+    }catch(err){toast('Could not read that file. Check the format.','warn');return;}
+
+    if(!imported.length){toast('No contacts found in that file.','warn');return;}
+
+    // Deduplicate by name+phone
+    let added=0;
+    for(const c of imported){
+      const dup=state.contacts.find(x=>x.name===c.name||(x.phone&&x.phone===c.phone));
+      if(!dup){state.contacts.push(c);added++;}
+    }
+    save();renderSidebar();renderContacts();
+
+    const res=document.getElementById('import-result');
+    res.classList.remove('hidden');
+    res.innerHTML=`<i class="fa-solid fa-circle-check"></i> Imported ${added} contacts (${imported.length-added} duplicates skipped)`;
+    toast(`Imported ${added} contacts!`,'success');
+  };
+  reader.readAsText(file);
+  e.target.value='';
+}
+
+// ══════════════════════════════════════════════════════════════
+//  BIRTHDAY PUSH NOTIFICATIONS
+// ══════════════════════════════════════════════════════════════
+function scheduleNotifications(){
+  if(!state.settings.notifEnabled||Notification.permission!=='granted') return;
+  const today=new Date();
+
+  // Collect birthdays within 7 days
+  const upcoming=state.contacts
+    .filter(c=>c.birthday)
+    .map(c=>({c,d:daysUntilBirthday(c.birthday)}))
+    .filter(x=>x.d!==null&&x.d<=7);
+
+  // Try via service worker (works in background), else direct
+  if(navigator.serviceWorker?.controller){
+    // Immediate check for today's birthdays
+    navigator.serviceWorker.controller.postMessage({
+      type:'CHECK_BIRTHDAYS',
+      contacts:upcoming.map(x=>({name:x.c.name.split(' ')[0],daysUntil:x.d,id:x.c.id}))
+    });
+    // Schedule future ones
+    upcoming.filter(x=>x.d>0).forEach(({c,d})=>{
+      const fireAt=new Date(today);
+      fireAt.setDate(fireAt.getDate()+d);
+      fireAt.setHours(9,0,0,0);
+      const delay=Math.max(0,fireAt-new Date());
+      navigator.serviceWorker.controller.postMessage({
+        type:'SCHEDULE_NOTIF',
+        delay,
+        title:`🎂 Today is ${c.name.split(' ')[0]}'s birthday!`,
+        body:`Open Nudge to send them a heartfelt message.`,
+        tag:`bday-${c.id}-${d}`
+      });
+    });
+  } else {
+    // Fallback: setTimeout in main page (works while tab is open)
+    upcoming.forEach(({c,d})=>{
+      if(d===0){
+        new Notification(`🎂 Today is ${c.name.split(' ')[0]}'s birthday!`,{
+          body:`Don't forget to reach out to ${c.name}!`,
+          icon:'nudge-icon.svg',tag:`bday-today-${c.id}`,requireInteraction:true});
+      } else {
+        const fireAt=new Date(today);
+        fireAt.setDate(fireAt.getDate()+d);
+        fireAt.setHours(9,0,0,0);
+        const delay=Math.max(0,fireAt-new Date());
+        setTimeout(()=>{
+          new Notification(`🎂 Today is ${c.name.split(' ')[0]}'s birthday!`,{
+            body:`Open Nudge to send them a heartfelt message.`,
+            icon:'nudge-icon.svg',tag:`bday-${c.id}`,requireInteraction:true});
+        },delay);
+      }
+    });
+  }
+}
+
+// ══════════════════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════════════════
+function init(){
+  load();
+  updateNotifBtn();
+  renderSidebar();
+  renderContacts();
+  // Check notifications once a minute
+  setInterval(checkAndNotify,60000);
+  // Schedule birthday notifications on load
+  scheduleNotifications();
+  // Register service worker (requires http/https, not file://)
+  if('serviceWorker' in navigator && location.protocol!=='file:'){
+    navigator.serviceWorker.register('sw.js')
+      .then(reg=>{
+        console.log('Nudge SW registered');
+        // Re-schedule after SW is ready
+        reg.addEventListener('updatefound',()=>scheduleNotifications());
+      })
+      .catch(()=>{});
+  }
+}
+
+init();
+</script>
+</body>
+</html>
